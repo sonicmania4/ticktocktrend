@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Music Trend Predictor 🎵</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tiktok-cyan: #00f2ea;
+            --tiktok-pink: #ff0050;
+            --tiktok-black: #010101;
+            --tiktok-dark: #121212;
+            --accent-yellow: #feff00;
+            --bg-gradient: linear-gradient(135deg, #000000 0%, #1a0a1a 50%, #0a0a1a 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--tiktok-black);
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated grid background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 234, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 234, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Glitch effect elements */
+        .glitch-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--tiktok-cyan);
+            top: -100px;
+            right: -100px;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--tiktok-pink);
+            bottom: -100px;
+            left: -100px;
+            animation: float 20s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, 50px) scale(1.1); }
+            50% { transform: translate(-30px, 80px) scale(0.9); }
+            75% { transform: translate(-60px, -40px) scale(1.05); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5em;
+            font-weight: 900;
+            letter-spacing: 5px;
+            position: relative;
+            display: inline-block;
+            animation: glitchTitle 8s infinite;
+        }
+
+        .logo::before {
+            content: 'TIKTOK TRENDS';
+            position: absolute;
+            left: -2px;
+            top: -2px;
+            color: var(--tiktok-cyan);
+            z-index: -1;
+            animation: glitch1 2s infinite;
+        }
+
+        .logo::after {
+            content: 'TIKTOK TRENDS';
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            color: var(--tiktok-pink);
+            z-index: -1;
+            animation: glitch2 2s infinite;
+        }
+
+        @keyframes glitch1 {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(-2px, 2px); }
+            66% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes glitch2 {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(2px, -2px); }
+            66% { transform: translate(-2px, 2px); }
+        }
+
+        @keyframes glitchTitle {
+            0%, 90%, 100% { opacity: 1; }
+            92%, 94%, 96% { opacity: 0.8; }
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            margin-top: 20px;
+            color: var(--tiktok-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 242, 234, 0.05);
+            border: 2px solid var(--tiktok-cyan);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 242, 234, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--tiktok-pink);
+            box-shadow: 0 20px 60px rgba(0, 242, 234, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--tiktok-cyan);
+            letter-spacing: 2px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .trending-section {
+            background: rgba(255, 0, 80, 0.05);
+            border: 2px solid var(--tiktok-pink);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+            animation: slideUp 0.8s ease-out 0.5s backwards;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3em;
+            margin-bottom: 30px;
+            color: var(--tiktok-pink);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-bottom: 3px solid var(--tiktok-pink);
+            padding-bottom: 15px;
+        }
+
+        .trending-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .trend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 242, 234, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trend-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 5px;
+            background: linear-gradient(180deg, var(--tiktok-cyan), var(--tiktok-pink));
+            transition: width 0.3s;
+        }
+
+        .trend-item:hover::before {
+            width: 100%;
+            opacity: 0.1;
+        }
+
+        .trend-item:hover {
+            transform: translateX(10px);
+            border-color: var(--tiktok-cyan);
+            background: rgba(0, 242, 234, 0.05);
+        }
+
+        .trend-rank {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3em;
+            color: var(--tiktok-cyan);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .trend-info {
+            flex: 1;
+            margin: 0 30px;
+        }
+
+        .trend-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .trend-artist {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1em;
+        }
+
+        .trend-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, var(--tiktok-cyan), var(--tiktok-pink));
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.2em;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .trend-arrow {
+            font-size: 2em;
+        }
+
+        .arrow-up { color: #00ff00; }
+        .arrow-hot { color: #ff0000; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .prediction-panel {
+            background: rgba(254, 255, 0, 0.05);
+            border: 2px solid var(--accent-yellow);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+            animation: slideUp 0.8s ease-out 0.7s backwards;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--accent-yellow);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            background: rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: rgba(254, 255, 0, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.3em;
+            color: var(--accent-yellow);
+            font-weight: 700;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--tiktok-cyan);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2em;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 20px 0;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--tiktok-pink);
+            box-shadow: 0 0 30px rgba(255, 0, 80, 0.3);
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--tiktok-cyan), var(--tiktok-pink));
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.8em;
+            font-weight: 700;
+            font-family: 'Bebas Neue', sans-serif;
+            cursor: pointer;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .predict-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .predict-btn:hover::before {
+            width: 500px;
+            height: 500px;
+        }
+
+        .predict-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(0, 242, 234, 0.5);
+        }
+
+        .predict-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(0, 242, 234, 0.1);
+            border: 2px solid var(--tiktok-cyan);
+            border-radius: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-text {
+            font-size: 1.2em;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trend-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .trend-info {
+                margin: 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="glitch-orb orb-1"></div>
+    <div class="glitch-orb orb-2"></div>
+
+    <div class="container">
+        <header>
+            <h1 class="logo">TIKTOK TRENDS</h1>
+            <p class="subtitle">🎵 Music Trend Predictor</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value">847</div>
+                <div class="stat-label">Trending Songs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-value">92%</div>
+                <div class="stat-label">Accuracy Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value">24</div>
+                <div class="stat-label">New Hits Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌟</div>
+                <div class="stat-value">1.2M</div>
+                <div class="stat-label">Total Predictions</div>
+            </div>
+        </div>
+
+        <div class="trending-section">
+            <h2 class="section-title">🚀 Top Predicted Hits</h2>
+            <div class="trending-list">
+                <div class="trend-item">
+                    <div class="trend-rank">#1</div>
+                    <div class="trend-info">
+                        <div class="trend-title">Cruel Summer</div>
+                        <div class="trend-artist">Taylor Swift</div>
+                    </div>
+                    <div class="trend-score">
+                        <div class="score-badge">98</div>
+                        <div class="trend-arrow arrow-hot">🔥</div>
+                    </div>
+                </div>
+
+                <div class="trend-item">
+                    <div class="trend-rank">#2</div>
+                    <div class="trend-info">
+                        <div class="trend-title">Paint The Town Red</div>
+                        <div class="trend-artist">Doja Cat</div>
+                    </div>
+                    <div class="trend-score">
+                        <div class="score-badge">96</div>
+                        <div class="trend-arrow arrow-hot">🔥</div>
+                    </div>
+                </div>
+
+                <div class="trend-item">
+                    <div class="trend-rank">#3</div>
+                    <div class="trend-info">
+                        <div class="trend-title">Vampire</div>
+                        <div class="trend-artist">Olivia Rodrigo</div>
+                    </div>
+                    <div class="trend-score">
+                        <div class="score-badge">94</div>
+                        <div class="trend-arrow arrow-up">↗</div>
+                    </div>
+                </div>
+
+                <div class="trend-item">
+                    <div class="trend-rank">#4</div>
+                    <div class="trend-info">
+                        <div class="trend-title">Greedy</div>
+                        <div class="trend-artist">Tate McRae</div>
+                    </div>
+                    <div class="trend-score">
+                        <div class="score-badge">91</div>
+                        <div class="trend-arrow arrow-up">↗</div>
+                    </div>
+                </div>
+
+                <div class="trend-item">
+                    <div class="trend-rank">#5</div>
+                    <div class="trend-info">
+                        <div class="trend-title">Rich Baby Daddy</div>
+                        <div class="trend-artist">Drake ft. Sexyy Red</div>
+                    </div>
+                    <div class="trend-score">
+                        <div class="score-badge">89</div>
+                        <div class="trend-arrow arrow-up">↗</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prediction-panel">
+            <h2 class="section-title">🎯 Predict Your Song</h2>
+            
+            <input type="text" id="songInput" placeholder="曲名を入力 (例: YOASOBI - アイドル)">
+            
+            <input type="text" id="artistInput" placeholder="アーティスト名を入力">
+
+            <button class="predict-btn" id="predictBtn">
+                <span>トレンド予測を開始 ⚡</span>
+            </button>
+
+            <div class="result-box" id="resultBox">
+                <div class="result-text" id="resultText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const songInput = document.getElementById('songInput');
+        const artistInput = document.getElementById('artistInput');
+        const predictBtn = document.getElementById('predictBtn');
+        const resultBox = document.getElementById('resultBox');
+        const resultText = document.getElementById('resultText');
+
+        predictBtn.addEventListener('click', () => {
+            const song = songInput.value.trim();
+            const artist = artistInput.value.trim();
+
+            if (!song) {
+                alert('曲名を入力してください！');
+                return;
+            }
+
+            // ランダムなスコアを生成（実際のアプリではAI分析）
+            const score = Math.floor(Math.random() * 30) + 70; // 70-100
+            const viralProbability = Math.floor(Math.random() * 40) + 60; // 60-100
+            const peakDay = Math.floor(Math.random() * 14) + 1; // 1-14日
+
+            // 予測要素をランダムに選択
+            const factors = [
+                'キャッチーなサビ',
+                'ダンスチャレンジ適性',
+                'リズムの中毒性',
+                'ビジュアル映え',
+                'エモーショナルな歌詞',
+                'BPMの最適性',
+                '若年層への訴求力'
+            ];
+            const selectedFactors = factors.sort(() => 0.5 - Math.random()).slice(0, 3);
+
+            let trendLevel = '';
+            let emoji = '';
+            if (score >= 90) {
+                trendLevel = '超バイラル確実';
+                emoji = '🔥🔥🔥';
+            } else if (score >= 80) {
+                trendLevel = 'バイラル期待大';
+                emoji = '🔥🔥';
+            } else {
+                trendLevel = 'ジワジワ拡散型';
+                emoji = '📈';
+            }
+
+            resultText.innerHTML = `
+                <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 2.5em; color: var(--tiktok-cyan); margin-bottom: 20px;">
+                    ${emoji} ${trendLevel}
+                </h3>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--tiktok-pink);">曲名:</strong> ${song}
+                    ${artist ? `<br><strong style="color: var(--tiktok-pink);">アーティスト:</strong> ${artist}` : ''}
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--accent-yellow);">トレンドスコア:</strong> 
+                    <span style="font-size: 2em; color: var(--tiktok-cyan); font-family: 'Bebas Neue';">${score}/100</span>
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--accent-yellow);">バイラル確率:</strong> ${viralProbability}%
+                </p>
+                <p style="margin-bottom: 15px;">
+                    <strong style="color: var(--accent-yellow);">予測ピーク:</strong> 投稿から${peakDay}日後
+                </p>
+                <p style="margin-bottom: 20px;">
+                    <strong style="color: var(--accent-yellow);">主要成功要因:</strong>
+                    <br>✨ ${selectedFactors.join('<br>✨ ')}
+                </p>
+                <div style="background: rgba(0, 242, 234, 0.1); padding: 20px; border-radius: 10px; border-left: 5px solid var(--tiktok-cyan);">
+                    <strong>💡 推奨戦略:</strong><br>
+                    ${score >= 90 ? 
+                        '今すぐ投稿！ハッシュタグは #fyp #viral #trending を活用。ダンス動画やリップシンクで最大限の拡散を狙いましょう。' :
+                        score >= 80 ?
+                        'インフルエンサーとのコラボを検討。独自のダンスチャレンジを作成して投稿すると効果的です。' :
+                        'ニッチなコミュニティから攻めるのが吉。ストーリー性のあるコンテンツで徐々に認知度を上げていきましょう。'
+                    }
+                </div>
+            `;
+
+            resultBox.classList.add('show');
+        });
+
+        // Enter keyで予測
+        songInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                predictBtn.click();
+            }
+        });
+
+        artistInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                predictBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
